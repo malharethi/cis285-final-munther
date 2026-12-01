@@ -181,6 +181,21 @@
       "description": "It may already have been restored, or its deletion date has passed. Reload the page to see its current state."
     }
   },
+  "ExpenseComments": {
+    "title": "Comments",
+    "author": "Post as",
+    "selectAuthor": "Select a participant",
+    "authorRequired": "Select a participant before posting.",
+    "body": "Comment",
+    "post": "Post comment",
+    "posting": "Posting…",
+    "loading": "Loading comments…",
+    "empty": "No comments yet.",
+    "loadError": "Could not load comments.",
+    "postError": "Could not post the comment. Check the selected participant and try again.",
+    "blank": "Enter a comment before posting.",
+    "tooLong": "Use at most {max} characters."
+  },
   "ExpenseForm": {
     "Income": {
       "create": "Create income",

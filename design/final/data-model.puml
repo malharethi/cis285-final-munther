@@ -1,0 +1,132 @@
+@startuml data-model
+title Spliit Prisma data model
+hide methods
+
+class Group {
+  id : String <<PK>>
+  name : String
+  information : String?
+  currency : String
+  currencyCode : String?
+  createdAt : DateTime
+  deleteAt : DateTime?
+}
+
+class Participant {
+  id : String <<PK>>
+  name : String
+  groupId : String
+}
+
+class Category {
+  id : Int <<PK>>
+  grouping : String
+  name : String
+}
+
+class Expense {
+  id : String <<PK>>
+  groupId : String
+  expenseDate : DateTime
+  title : String
+  categoryId : Int = 0
+  amount : Int
+  originalAmount : Int?
+  originalCurrency : String?
+  conversionRate : Decimal?
+  paidById : String
+  isReimbursement : Boolean
+  splitMode : SplitMode
+  createdAt : DateTime
+  notes : String?
+  recurrenceRule : RecurrenceRule?
+  recurringExpenseLinkId : String?
+}
+
+class ExpenseDocument {
+  id : String <<PK>>
+  url : String
+  width : Int
+  height : Int
+  expenseId : String?
+}
+
+class RecurringExpenseLink {
+  id : String <<PK>>
+  groupId : String
+  currentFrameExpenseId : String <<unique>>
+  nextExpenseCreatedAt : DateTime?
+  nextExpenseDate : DateTime
+  anchorDay : Int?
+}
+
+class ExpensePaidFor {
+  expenseId : String <<PK>>
+  participantId : String <<PK>>
+  shares : Int
+}
+
+class Activity {
+  id : String <<PK>>
+  groupId : String
+  time : DateTime
+  activityType : ActivityType
+  participantId : String?
+  expenseId : String?
+  data : String?
+}
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+Group "1" -- "0..*" Participant : participants
+Group "1" -- "0..*" Expense : expenses
+Group "1" -- "0..*" Activity : activities
+Category "0..1" -- "0..*" Expense : category
+Participant "1" -- "0..*" Expense : pays
+Expense "1" -- "0..*" ExpensePaidFor : paidFor
+Participant "1" -- "0..*" ExpensePaidFor : receives share
+Expense "0..1" -- "0..*" ExpenseDocument : documents
+Expense "1" -- "0..1" RecurringExpenseLink : current frame
+
+Expense ..> SplitMode : splitMode
+Expense ..> RecurrenceRule : recurrenceRule
+Activity ..> ActivityType : activityType
+
+note right of Category
+  Prisma declares Expense.category optional.
+  Expense.categoryId is a required Int
+  with a default of 0.
+end note
+
+note right of RecurringExpenseLink
+  The relation uses currentFrameExpenseId.
+  groupId and Expense.recurringExpenseLinkId
+  are scalar fields.
+end note
+
+note right of Activity
+  participantId and expenseId are scalar fields.
+end note
+@enduml

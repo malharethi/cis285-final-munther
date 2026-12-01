@@ -1,0 +1,39 @@
+@startuml architecture
+title Spliit application components
+
+node "Browser" {
+  actor User
+  component "React client components\n(src/app, src/components)" as UI
+  component "tRPC React client\n(src/trpc/client.tsx)" as Client
+}
+
+node "Next.js server" {
+  component "App Router pages and layouts\n(src/app)" as Pages
+  component "tRPC route handler\n(src/app/api/trpc/[trpc]/route.ts)" as Handler
+  component "tRPC routers\n(src/trpc/routers)" as Routers
+
+  package "Shared logic (src/lib)" {
+    component "Zod schemas\n(schemas.ts)" as Schemas
+    component "Data operations\n(api.ts)" as API
+    component "Recurrence helpers\n(recurrence.ts)" as Recurrence
+  }
+
+  component "Prisma Client + PrismaPg\n(src/lib/prisma.ts)" as Prisma
+}
+
+database PostgreSQL as DB
+
+User --> Pages : requests pages over HTTP
+User --> UI : interacts with rendered forms
+Pages --> UI : renders and passes props
+Pages --> API : reads group data via cached.getGroup
+UI --> Schemas : validates form values
+UI --> Client : calls query and mutation hooks
+Client --> Handler : sends batched HTTP requests to /api/trpc
+Handler --> Routers : dispatches through appRouter
+Routers --> Schemas : parses procedure input
+Routers --> API : calls data operations
+API --> Recurrence : calculates next expense date
+API --> Prisma : calls model queries and mutations
+Prisma --> DB : executes SQL through the pg adapter
+@enduml

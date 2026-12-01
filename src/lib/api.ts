@@ -1,6 +1,7 @@
 import {
   ActivityType,
   Expense,
+  Prisma,
   RecurrenceRule,
   RecurringExpenseLink,
 } from '@/generated/prisma/client'
@@ -8,6 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { randomId } from '@/lib/random'
 import { nextRecurringDate, usesAnchorDay } from '@/lib/recurrence'
 import { ExpenseFormValues, GroupFormValues } from '@/lib/schemas'
+import { TRPCError } from '@trpc/server'
 
 // Re-exported for backwards compatibility with existing server-side importers.
 export { randomId }
@@ -496,6 +498,65 @@ export async function getExpense(groupId: string, expenseId: string) {
       documents: true,
       recurringExpenseLink: true,
     },
+  })
+}
+
+const expenseCommentSelect = {
+  id: true,
+  body: true,
+  createdAt: true,
+  author: { select: { name: true } },
+} satisfies Prisma.ExpenseCommentSelect
+
+export async function listExpenseComments(groupId: string, expenseId: string) {
+  const expense = await prisma.expense.findUnique({
+    where: { id: expenseId, groupId },
+    select: {
+      comments: {
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: expenseCommentSelect,
+      },
+    },
+  })
+  if (!expense) {
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'Expense not found' })
+  }
+  return expense.comments
+}
+
+export async function addExpenseComment({
+  groupId,
+  expenseId,
+  authorId,
+  body,
+}: {
+  groupId: string
+  expenseId: string
+  authorId: string
+  body: string
+}) {
+  const expense = await prisma.expense.findUnique({
+    where: { id: expenseId, groupId },
+    select: { id: true },
+  })
+  if (!expense) {
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'Expense not found' })
+  }
+
+  const author = await prisma.participant.findUnique({
+    where: { id: authorId, groupId },
+    select: { id: true },
+  })
+  if (!author) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Comment author must belong to this group',
+    })
+  }
+
+  return prisma.expenseComment.create({
+    data: { id: randomId(), expenseId, authorId, body },
+    select: expenseCommentSelect,
   })
 }
 

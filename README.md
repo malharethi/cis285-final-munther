@@ -1,3 +1,22 @@
+# CIS 285 Final Project
+
+**Munther Alharethi**
+
+**F2 — Expense comments**
+
+## Try Expense comments
+
+1. Create a Codespace from the `main` branch and wait for setup to finish.
+2. Open forwarded port **3000**, visit `/groups/final-demo`, and open **Dinner** for editing.
+3. Under **Comments**, select **Maya**, enter a comment, and click **Post comment**.
+4. Refresh the page and confirm that your saved comment still shows Maya's name and posting time.
+
+[Feature plan](docs/final/feature-plan.md) · [PR #1](https://github.com/malharethi/cis285-final-munther/pull/1)
+
+This project builds on [Spliit](https://github.com/spliit-app/spliit).
+
+---
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.
