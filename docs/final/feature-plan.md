@@ -65,3 +65,25 @@ Comments
 ```
 
 The [comment submission sequence](../../design/final/sequence.puml) shows a successful save and a blank submission rejected by server validation.
+
+## 5. Test results
+
+| Requirement | Test or manual check | Actual result |
+| --- | --- | --- |
+| FR-01 | `comments.test.ts` valid-post case, live HTTP post and list, and feature-branch browser check | Passed. The server saved trimmed text and returned it on the next read. In the browser, posting “I covered the tip.” as Maya on Dinner displayed it as the third comment. |
+| FR-02 | `comments.test.ts` list case, live HTTP reads for Dinner and Taxi, and feature-branch browser refresh | Passed. Both API responses contained only the requested expense's comments with author names and posting times. After refresh, Dinner still showed Maya's name and posting time on the new comment, and Taxi showed only its own comment. |
+| FR-03 | `comments.test.ts` invalid body cases, live HTTP mutation requests, and feature-branch browser validation | Passed. Empty, whitespace-only, and 281-character bodies returned HTTP 400. The comment count stayed unchanged after the rejected requests. In the browser, submitting three spaces on Taxi displayed a message asking for a comment. |
+| FR-04 | `comments.test.ts` group-scope cases and live HTTP mutation requests | Passed. An author from another group returned HTTP 400, and an expense outside the requested group returned HTTP 404. Neither request saved a comment. Manual browser coverage was not performed. |
+| NFR-01 | Full Jest suite and feature-branch browser checks of the expense and comment forms | Passed. Posting preserved the unsaved “Dinner draft” title. After refresh, the title returned to “Dinner” and the comment persisted. Creating, renaming, saving, and deleting a disposable expense also succeeded. |
+
+`npm test -- --runInBand` passed all 526 tests across 44 suites in the two configured time zones. `npm run check-types` passed. Prisma applied `20261201035537_add_expense_comments` without a reset. A database check after migration and seeding found `CIS 285 Test` with three participants and its original expense.
+
+The first `npm run seed:demo` inserted one group, three participants, three expenses, nine split rows, and three comments. The second run inserted zero rows. The starter's `.devcontainer/post-create.sh` installs dependencies, which applies migrations and generates Prisma Client via `postinstall`, then calls `seed:demo` if defined. The post-attach command starts the app on port 3000. Local seeding and the demo edit route were verified. A fresh Codespace check on `main` is pending until after the PR is merged.
+
+### Browser verification
+
+1. In an existing Codespace with this branch checked out, run `npm run seed:demo` after the migration is applied and Prisma Client is generated. Start or restart `npm run dev` if the server was running before generation. In a fresh Codespace, let setup finish and open forwarded port 3000.
+2. Open `/groups/final-demo`, then open **Dinner** for editing. Check that the two sample comments show author names and posting times.
+3. Change the expense title without saving. Select **Maya** under **Post as**, enter a short comment, and select **Post comment**. Check that the new comment appears on the edit page and that the unsaved title is still in the expense form.
+4. Refresh and check that your comment persists with Maya's name and a timestamp. Open **Taxi** and check that it shows its own sample comment and excludes the Dinner comment.
+5. With an author selected, try posting spaces and check the validation message. Use the demo group to verify that the existing expense save and delete controls still work, using a disposable expense for the deletion.

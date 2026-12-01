@@ -36,3 +36,13 @@ Preserved Step 2A and added the affected-file inventory, acceptance criteria, co
 ## Step 2B plan review
 
 ChatGPT reviewed the Expense comments plan and recommended distinguishing the assignment feature ID from the requirement IDs, adding the English translation file to the affected-files table, and covering both group checks in the acceptance criterion. I kept F2 as the assignment feature ID, renamed the requirements FR-01 through FR-04 and NFR-01, added `messages/en-US.json` to the table, and updated FR-04 to require rejection without saving for both an out-of-group author and an expense outside the requested group.
+
+## F2 implementation
+
+The prompt asked me to implement Expense comments on `feature/munther-final`, preserve the existing database, add an idempotent `final-demo` seed, add Jest coverage, and record the verification results. I added the Prisma model and migration, group-scoped tRPC procedures, a localized comments panel with its own form, the demo seed, eight unit test cases, and a results table in the feature plan.
+
+`npx prisma migrate dev --name add_expense_comments` applied `20261201035537_add_expense_comments` without a reset. The `CIS 285 Test` group retained three participants and one expense. The first seed run inserted the demo fixtures and the second inserted zero rows. All 526 Jest tests across 44 suites passed with `npm test -- --runInBand`, and `npm run check-types` passed. After restarting the dev server to load the regenerated Prisma Client, live HTTP checks passed for posting, listing, text validation, and both group checks. The temporary smoke-check comment was removed. Interactive browser checks and a fresh Codespace boot are pending.
+
+## F2 browser verification
+
+The user verified F2 in the feature-branch Codespace. Posting “I covered the tip.” as Maya added a third Dinner comment, which persisted after refresh with Maya's name and posting time. Taxi showed only its own comment and displayed a validation message for three spaces. Posting preserved the unsaved “Dinner draft” title, and refresh restored “Dinner” while keeping the comment. The user also created, renamed, saved, and deleted a disposable expense. I recorded these results in the plan and retained the automated and HTTP evidence for cross-group rejection. A fresh Codespace check on `main` remains pending until after the PR is merged.
