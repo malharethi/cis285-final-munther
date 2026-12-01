@@ -1,0 +1,37 @@
+@startuml
+title Expense comments - proposed submission
+
+actor "Group participant" as User
+participant "Expense edit page\nExpenseComments" as UI
+participant "tRPC\ngroups.expenses.addComment" as RPC
+participant "src/lib/api.ts\naddExpenseComment" as API
+participant "Prisma Client" as Prisma
+database PostgreSQL as DB
+
+User -> UI : Select author, enter comment, and post
+UI -> RPC : mutate(groupId, expenseId, authorId, body)
+RPC -> RPC : Parse IDs, check max length, trim body
+
+alt Blank body after trimming
+  RPC --> UI : BAD_REQUEST with body validation error
+  UI --> User : Show error and keep draft
+else Valid body and matching group
+  RPC -> API : addExpenseComment(validated input)
+  API -> Prisma : Find expense by ID and groupId
+  Prisma -> DB : SELECT matching expense
+  DB --> Prisma : Expense
+  Prisma --> API : Expense
+  API -> Prisma : Find author by ID and the same groupId
+  Prisma -> DB : SELECT matching participant
+  DB --> Prisma : Participant
+  Prisma --> API : Participant
+  API -> Prisma : expenseComment.create(body, expenseId, authorId)
+  Prisma -> DB : INSERT comment with posting time
+  DB --> Prisma : Saved comment
+  Prisma --> API : Saved comment
+  API --> RPC : Saved comment
+  RPC --> UI : Mutation succeeds
+  UI -> UI : Clear draft and invalidate this expense's listComments query
+  UI --> User : Show refreshed list with author and posting time
+end
+@enduml
